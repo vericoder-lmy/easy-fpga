@@ -7,7 +7,7 @@ import shutil
 import time
 from pathlib import Path
 
-from .. import hdl
+from .. import arm, hdl
 from ..analysis import failure_lines, parse_messages
 from .core import E, ToolError, TclError, now, tlist, tpath, tq, locator
 
@@ -201,7 +201,7 @@ def file_write(path: str, content: str, fileset: str = "auto", add_to_project: b
     existed = p.exists()
     p.write_text(content, encoding="utf-8", newline="\n")
     out = {"path": str(p), "bytes": len(content.encode()), "overwritten": existed}
-    if add_to_project:
+    if add_to_project and p.suffix.lower() not in arm.SW_EXT:  # C programs belong to ps_app_build, not to Vivado
         try:
             out["added"] = _add_to_project([p], fileset)
         except ToolError as e:

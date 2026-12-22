@@ -202,6 +202,40 @@ class TestGuiAndSimulator(unittest.TestCase):
         win.close()
         app.processEvents()
 
+    def test_terminal_joins_packets_of_one_line(self) -> None:
+        from PySide6.QtWidgets import QApplication
+
+        from xcom_studio.ui.terminal_widget import TerminalWidget
+
+        app = QApplication.instance() or QApplication([])
+        term = TerminalWidget(get_theme("claude", "dark"))
+
+        def wait(seconds: float) -> None:
+            t_end = time.monotonic() + seconds
+            while time.monotonic() < t_end:
+                app.processEvents()
+                time.sleep(0.005)
+
+        # 32 byte packets, as a CH340 delivers them
+        text = b"Write + read     10000 x, 0 errors\r\nMultiply in PL   10000 x, 0 errors\r\nPASS\r\n"
+        for i in range(0, len(text), 32):
+            term.append_rx(text[i:i + 32])
+            wait(0.05)
+        wait(0.1)
+        self.assertEqual([e.data for e in term._entries], text.splitlines(keepends=True))
+        self.assertEqual(len(term.view.toPlainText().splitlines()), 3)
+        # a prompt without line end still appears, and an answer after a command starts a new entry
+        term.append_rx(b"login: ")
+        wait(0.25)
+        self.assertIn("login:", term.view.toPlainText())
+        term.append_tx(b"root\r\n")
+        term.append_rx(b"ok\r\n")
+        self.assertEqual([e.direction for e in term._entries][-3:], ["RX", "TX", "RX"])
+        # HEX mode keeps the packets as they are
+        term.set_display_mode("hex")
+        term.append_rx(b"\x01\x0a\x02")
+        self.assertEqual(term._entries[-1].data, b"\x01\x0a\x02")
+
 
 if __name__ == "__main__":
     unittest.main()

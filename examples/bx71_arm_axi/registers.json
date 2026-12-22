@@ -1,0 +1,12 @@
+[
+ {"name": "id", "access": "ro", "value": "0x42583731", "doc": "constant, ASCII BX71"},
+ {"name": "scratch", "access": "rw", "doc": "free for tests"},
+ {"name": "led_ctrl", "access": "rw", "width": 2, "reset": 1, "doc": "bit 0 LED on, bit 1 blink instead"},
+ {"name": "led_half", "access": "rw", "reset": 24999999, "doc": "half blink period in clocks, minus 1"},
+ {"name": "key", "access": "ro", "width": 1, "doc": "1 while the push button is pressed"},
+ {"name": "ticks", "access": "ro", "doc": "free-running clock counter"},
+ {"name": "mul_a", "access": "rw", "doc": "factor for the multiplier in the PL"},
+ {"name": "mul_b", "access": "rw", "doc": "factor for the multiplier in the PL"},
+ {"name": "mul_lo", "access": "ro", "doc": "product, bits 31..0"},
+ {"name": "mul_hi", "access": "ro", "doc": "product, bits 63..32"}
+]

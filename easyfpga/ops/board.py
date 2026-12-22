@@ -68,7 +68,8 @@ def board_info(board: str, search: str = "") -> dict:
         sig = {k: v for k, v in sig.items() if q in k.lower() or q == v["pin"].lower() or q in v.get("note", "").lower()
                or q in v["signal"].lower()}
     return {**{k: b.get(k) for k in ("name", "title", "part", "iostandard", "notes", "source")},
-            "expansions": {k: v.get("note", "") for k, v in b.get("expansions", {}).items()}, "signals": sig}
+            "expansions": {k: v.get("note", "") for k, v in b.get("expansions", {}).items()},
+            **({"ps": {k: v for k, v in b["ps"].items() if k != "config"}} if b.get("ps") else {}), "signals": sig}
 
 
 def board_apply(board: str, ports: dict, file: str = "easyfpga.xdc", bitstream: bool = True) -> dict:

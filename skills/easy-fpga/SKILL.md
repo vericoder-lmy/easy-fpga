@@ -93,7 +93,23 @@ edit RTL or constraints for it. Tell the user which programs hold the memory (`l
 
 `project_export` writes a script that rebuilds the project: commit it with src/, sim/ and constrs/.
 
-## 8. Escape hatch
+## 8. ARM programs (Zynq-7000 PS, bare metal)
+1. `ps_create(board)`: clocks, DDR and MIO come from the board profile. If the profile has no `ps` section, read the
+   schematic (crystal, MIO bank voltages, DDR part, number of chips and bus width, UART pins); never guess them.
+2. `ps_export()` after every block design change. PL still empty: no synthesis needed. With PL logic:
+   `run_implementation`, then `ps_export(bitstream=True)`.
+3. ARM <-> PL: `ps_axi_regs([{"name": "ctrl", "access": "rw", "width": 8}, {"name": "status", "access": "ro"}])` makes the AXI
+   slave, the wiring, the address and `sw/include/pl_regs.h`. Never type addresses by hand in C. Instantiate
+   `<bd>_wrapper` in the top (registers are its ports `ctrl_o`, `status_i`, clock `pl_clk`, reset `pl_resetn`), synchronise
+   signals of other clocks first, then `run_implementation` and `ps_export(bitstream=True)`. Changed table: call it again.
+4. `file_write("sw/<app>/src/main.c", code)`, `ps_app_build("<app>")`. Print `PASS` / `FAIL` for an automatic verdict.
+5. `ps_run("<app>", confirm=True)` only after the user said yes: it resets the ARM and clears the design in the PL.
+   `cpu.pc_at` in a timeout result is the source line where the program hangs.
+6. Start at power-on: `ps_boot_image("<app>")`, then `ps_flash("<app>", confirm=True)` - permanent, so only after the user
+   agreed to writing the flash - or BOOT.BIN on a FAT32 SD card. If the flash is write-protected, tell the user before
+   using `unlock=True`.
+
+## 9. Escape hatch
 `run_tcl` executes any Vivado Tcl (journaled to `.easyfpga/journal.tcl`). Use it for
 anything the structured tools do not cover, then prefer structured tools again.
 

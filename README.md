@@ -6,7 +6,7 @@
 
 ![easy-fpga 宣传片动态预览](docs/images/preview.webp)
 
-以上是宣传片的动态预览。完整视频（86 秒，720p，带配乐）：[**下载 MP4（9.3 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
+以上是宣传片的动态预览。完整视频（96 秒，720p，带配乐）：[**下载 MP4（10.7 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
 
 ![AI 直接连上 Vivado](docs/images/connect.jpg)
 
@@ -14,7 +14,7 @@
 从写 RTL、仿真、调用 IP、写约束，到综合、实现、时序收敛、出 bitstream、烧录，全流程自动化。
 
 - 无 License Key、无功能分级、无联网验证，全部源码可读可改
-- 73 个结构化工具 + 不设限的 `run_tcl`
+- 80 个结构化工具 + 不设限的 `run_tcl`
 - 所有结果以 **JSON 数据** 返回（不是让 AI 去读几百行报告），错误精确到 `文件:行号`
 
 ---
@@ -30,6 +30,17 @@
 | ![上板测试](docs/images/board-test.jpg) | ![实测数据](docs/images/numbers.jpg) |
 | **上板，它自己测**：下载、串口验收、ILA 抓波形 | **从一句话，到板上跑通**：测试条件见下文"编译耗时"和"验收测试" |
 
+### ARM 端（Zynq-7000 PS）
+
+| | |
+|---|---|
+| ![ARM 和 PL 的连线](docs/images/ps-axi.jpg) | ![ARM 程序的串口输出](docs/images/arm-serial.jpg) |
+| **ARM 和逻辑，它来接**：一张寄存器表，自动生成 AXI 从机、连线、地址和 C 头文件 | **板上跑，看结果**：BX71 真板的串口输出，ARM 写读 PL 寄存器 1 万次、调用 PL 乘法器 1 万次，0 错误 |
+| ![PS 接线图](docs/images/ps-block-design.jpg) | ![PS 内部配置](docs/images/ps-config.jpg) |
+| **PS 接线图**：工具在 Vivado 里建好的 Block Design | **PS 配置**：外设、时钟、DDR 按板卡档案设置，打勾的是已启用的外设 |
+
+用法见下文 [ARM（PS）程序](#armps程序从空工程到串口输出)。
+
 ### 配套的串口调试助手 XCOM Studio
 
 | | |
@@ -39,7 +50,7 @@
 
 使用方法见下文[寄存器访问与串口助手](#寄存器访问与串口助手)。FPGA 端的串口调试模块暂时不公开。
 
-画面取自项目宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71；"AI 助手"对话框是示意图。
+画面取自项目宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71（包括 ARM 的输出）；"AI 助手"对话框是示意图。
 
 ---
 
@@ -50,8 +61,9 @@ AI 客户端 (Claude Code / Cursor / Codex)
      │ MCP (stdio)
      ▼
 easy-fpga MCP server (Python)
-  ├─ ops/          73 个工具：工程/文件/板卡/IP/BD/约束/流程/分析/仿真/上板/ILA
+  ├─ ops/          80 个工具：工程/文件/板卡/IP/BD/约束/流程/分析/仿真/上板/ILA/ARM
   ├─ boards/       板卡档案（引脚、时钟、电平标准），自带 BX71-V3
+  ├─ arm.py        Zynq-7000 的 ARM 程序：BSP、gcc 编译、JTAG 下载脚本
   ├─ coverage.py   仿真覆盖：哪些模块没仿真过、哪些信号从未翻转
   ├─ analysis.py   报告解析 + 时序诊断引擎
   ├─ hdl.py        独立 xvlog/xelab/xsim：秒级语法检查与可超时仿真
@@ -104,6 +116,7 @@ Vivado 自动探测：`EASYFPGA_VIVADO` 环境变量 → `easy-fpga config --viv
 | 仿真 | `sim_run`（`coverage=True` 报告没测到的模块和信号） |
 | 上板 | `hw_targets` `hw_program` `serial_ports` `serial_test` `hw_verify`（下载 + 串口验收，一个结论）；下载必须 `confirm=True` |
 | 片上抓波形 | `ila_insert`（不改 RTL） `ila_capture` `ila_remove` |
+| ARM（Zynq-7000） | `ps_create`（按板卡档案配置 PS 和 DDR） `ps_axi_regs`（ARM 读写 PL 的寄存器） `ps_export` `ps_app_build`（编译 C 程序） `ps_run`（JTAG 运行 + 串口判定，必须 `confirm=True`） `ps_boot_image`（生成 BOOT.BIN） `ps_flash`（写入 QSPI Flash，必须 `confirm=True`） |
 
 ## 上板闭环
 
@@ -115,6 +128,40 @@ build_all(effort="quick") ─→ hw_verify(下载 + 串口验收) ─→ 通过
 
 串口验收的写法就是一行一条 `"发送 => 期望回复"`，例如 `["rd 0 => 55AA0002", "wr 8 3 => OK"]`；
 也可以直接跑工程里自己的 Python 测试脚本（退出码 0 为通过）。比特流比源码旧时会拒绝下载，避免拿旧版本验收。
+
+## ARM（PS）程序：从空工程到串口输出
+
+```
+project_create(board="bx71-v3") → ps_create("bx71-v3") → ps_export() → ps_app_build() → ps_run(confirm=True)
+```
+
+- **配置不靠猜**：晶振、DDR 型号和位宽、Bank 电压、各外设的 MIO 都写在板卡档案的 `ps` 段里，取自原理图。
+- **PL 为空时不需要综合**：导出硬件描述后直接编译 C 程序。需要 PL 逻辑时用 `ps_export(bitstream=True)`，下载时会先配置 PL。
+- **C 代码放在 `<工程>/sw/<程序名>/src`**；没有代码时自动放入一个示例（Hello World + 整片 DDR 读写检查）。编译错误带文件和行号。
+- **结论自动判定**：程序打印 `PASS` / `FAIL`，或者用 `expect=[...]` 指定要等到的文字。程序卡死时，结果会指出停在哪个函数、哪一行。
+- `ps_run` 会复位 ARM，PL 里原来的设计也会被清掉；不写 Flash 和 SD 卡，断电后不保留。
+
+**ARM 读写 PL（AXI 寄存器）**：给 `ps_axi_regs` 一张表，它生成 AXI4-Lite 从机（Verilog）、接到 PS、分配地址，并写出 C 头文件，Verilog 和 C 用的地址不会对不上。
+
+```python
+ps_axi_regs([
+    {"name": "led_ctrl", "access": "rw", "width": 2, "reset": 1},   # ARM 写，PL 得到端口 led_ctrl_o
+    {"name": "key",      "access": "ro", "width": 1},               # PL 给端口 key_i，ARM 读
+    {"name": "id",       "access": "ro", "value": 0x42583731},      # 常数
+], name="pl_regs")
+```
+
+```c
+#include "pl_regs.h"
+pl_regs_write(PL_REGS_LED_CTRL, 2);
+if (pl_regs_read(PL_REGS_KEY)) { ... }
+```
+
+在顶层例化 `<BD 名>_wrapper`，寄存器就是它的端口，全部属于时钟 `pl_clk`；其他时钟域的信号要先同步。改了表再调用一次即可更新。完整例子在 [examples/bx71_arm_axi](examples/bx71_arm_axi)：BX71 真板上 ARM 随机写读 1 万次、用 PL 乘法器算 1 万次，都是 0 错误；50 MHz 下 ARM 读一次寄存器约 320 ns。
+
+**上电自动运行**：`ps_boot_image()` 把启动程序、bit 和 C 程序打包成 `BOOT.BIN`，再用 `ps_flash(confirm=True)` 写入 QSPI Flash，或者拷到 FAT32 格式的 SD 卡。`ps_flash` 不要求把启动开关拨回 JTAG 档；它先核对数据，只擦写有变化的块，写完逐字节回读。Flash 有写保护时会停下来报告，加 `unlock=True` 才临时解除，写完恢复。启动开关在 QSPI 档时，还会让板子复位，检查它能不能自己启动。
+
+目前支持 Zynq-7000 的裸机程序（核 0），需要安装同版本的 Vitis。QSPI Flash 只在 16 MB 的 W25Q128 上实测过；SD 卡启动还没有实测。大文件经 JTAG 下载时，BX71 的板载下载器出现过传输错误，工具会发现并自动降速重试，不会带着错误数据写 Flash；如果一直失败，给板子断电再上电（实测之后恢复正常）。
 
 ## 寄存器访问与串口助手
 
@@ -246,10 +293,12 @@ python tests\e2e_full.py          # 在真实 Vivado 上跑基础功能验收（
 python tests\e2e_v11.py           # v1.1 新功能验收（约 12 分钟，需要约 9 GB 可用内存）
 python tests\e2e_full.py --only 3,4
 python tests\hw_bx71.py --program --port COM17   # 真实开发板 BX71-V3：会替换 FPGA 里正在运行的程序（约 8 分钟，先跑过 e2e_v11）
+python tests\hw_bx71_ps.py --run --bit           # 真实开发板 BX71-V3：ARM 从空工程到串口输出（约 5 分钟，会复位 ARM 并清掉 PL；加 --flash 会写 QSPI Flash）
+python tests\hw_bx71_axi.py --run               # 真实开发板 BX71-V3：ARM 通过 AXI 读写 PL 寄存器（约 7 分钟，不写 Flash）
 ```
 覆盖范围：会话、工程、文件、lint、仿真（通过/失败/超时）、clk_wiz 与 FIFO IP、约束、综合、时序违例诊断、修复后一键出 bitstream、全部报告、并行策略、含 IP 的系统仿真、崩溃自愈、Block Design、MCP stdio 协议。
 `e2e_v11.py` 覆盖：板卡档案、文件移动、仿真覆盖、快照恢复、快速构建、ILA 插入/实现/移除、工程导出重建、串口验收（模拟设备）、策略采用、子进程崩溃处理。
-`python tests\test_parsers.py` 和 `python tests\test_sysmem.py` 是离线测试，不需要 Vivado。
+`python tests\test_parsers.py`、`python tests\test_sysmem.py` 和 `python tests\test_ps.py` 是离线测试，不需要 Vivado。
 
 **注意**：`e2e_v11.py` 和 `hw_bx71.py` 用到的 `uart_reg_debug` 工程（串口调试模块）暂时不公开，BX71 厂家引脚表也没有放进本仓库，克隆后不能直接运行这两项；`e2e_full.py` 和离线测试不受影响。
 
@@ -257,6 +306,7 @@ python tests\hw_bx71.py --program --port COM17   # 真实开发板 BX71-V3：会
 
 **实测**（2026-12-21，Windows 11，Vivado 2022.1）：`e2e_full` **60/60**（xc7a35tcsg324-1），`e2e_v11` **45/45**（xc7z020clg400-2；之后新增的 1 项单独运行通过），离线测试 10/10；
 真实开发板 BX71-V3 `hw_bx71` **12/12**（2026-12-22）：快速构建和默认构建下载后，工程自带的串口测试 37/37；ILA 按串口收到的字节触发并抓到正确波形。
+ARM 部分（2026-12-22，同一块板）：`hw_bx71_ps` **24/24**（不含 Flash），之后单独完成 QSPI 写入、逐字节回读和断电重启自动运行；`hw_bx71_axi` **16/16**。
 GUI 测试 5/5 是 v1.0 时的结果，v1.1 没有重跑。
 **尚未实测**：其他开发板和下载器、Linux、其他 Vivado 版本。
 演示设计：未流水线的 MAC 在 150 MHz 下 WNS -1.328 ns，诊断指向 DSP 和逻辑级数；按建议加流水线后，`build_all` 一次通过，
@@ -269,6 +319,7 @@ easyfpga/            Python 包（MCP server、bridge、ops、analysis、hdl、c
 easyfpga/tcl/        Vivado 端：ef_server.tcl（EF1 协议）、ef_lib.tcl（结构化查询）、hook
 skills/easy-fpga/    Claude Code Skill（FPGA 设计工作法）
 examples/ef_demo/    演示设计（Arty A7-35T）：clk_wiz + FIFO + UART + MAC
+examples/bx71_arm_axi/ ARM + PL 示例（BX71-V3）：AXI 寄存器、乘法器、LED、按键
 tools/xcom-studio/   串口调试助手：寄存器监测、波形、终端
 docs/                RTL 代码规范、README 配图
 tests/               真实 Vivado 端到端验收测试

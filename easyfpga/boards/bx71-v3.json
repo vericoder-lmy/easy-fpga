@@ -7,6 +7,56 @@
  "config_voltage": "3.3",
  "notes": "Bank 35 voltage is set by jumper P5: it must be 3.3 V for LVCMOS33 on GPIO0. JTAG index 0 is the ARM DAP.",
  "source": "BX71开发板管脚信息表.xlsx; clock, polarity and jumper notes from projects/uart_reg_debug",
+ "ps": {
+  "ip": "processing_system7",
+  "source": "BX71-V3-SCH-240806 pages 2 (DDR3), 3 (debug port), 5 (power), 8 (SD, keys), 9 (USB), 11 (PS)",
+  "ddr": {
+   "part": "MT41K256M16TW-107",
+   "chips": 1,
+   "width": 16,
+   "size_mb": 512
+  },
+  "uart": {
+   "instance": "UART1",
+   "baud": 115200,
+   "usb": {
+    "vid": "1A86",
+    "pid": "55D4"
+   },
+   "note": "MIO48 TX / MIO49 RX to the CH9102F on the board: same USB cable as JTAG, but a different COM port than the PL UART"
+  },
+  "gpio": {
+   "PS_LED0": {
+    "mio": 0,
+    "note": "LED, active high"
+   },
+   "PS_KEY0": {
+    "mio": 47,
+    "note": "push button, active low"
+   }
+  },
+  "notes": "One DDR3 chip (16 bit), not two. Boot switch SW1 selects JTAG, QSPI or SD. The SD card-detect pin is not connected. The Ethernet PHY is on PL pins, so the PS MAC needs EMIO and a converter in the PL. Both MIO banks are 3.3 V.",
+  "config": {
+   "PCW_CRYSTAL_PERIPHERAL_FREQMHZ": "33.333333",
+   "PCW_PRESET_BANK0_VOLTAGE": "LVCMOS 3.3V",
+   "PCW_PRESET_BANK1_VOLTAGE": "LVCMOS 3.3V",
+   "PCW_UIPARAM_DDR_MEMORY_TYPE": "DDR 3",
+   "PCW_UIPARAM_DDR_PARTNO": "MT41K256M16 RE-125",
+   "PCW_UIPARAM_DDR_BUS_WIDTH": "16 Bit",
+   "PCW_UART1_PERIPHERAL_ENABLE": "1",
+   "PCW_UART1_UART1_IO": "MIO 48 .. 49",
+   "PCW_QSPI_PERIPHERAL_ENABLE": "1",
+   "PCW_QSPI_GRP_SINGLE_SS_ENABLE": "1",
+   "PCW_QSPI_GRP_FBCLK_ENABLE": "1",
+   "PCW_SD0_PERIPHERAL_ENABLE": "1",
+   "PCW_SD0_SD0_IO": "MIO 40 .. 45",
+   "PCW_USB0_PERIPHERAL_ENABLE": "1",
+   "PCW_USB0_USB0_IO": "MIO 28 .. 39",
+   "PCW_USB0_RESET_ENABLE": "1",
+   "PCW_USB0_RESET_IO": "MIO 46",
+   "PCW_GPIO_MIO_GPIO_ENABLE": "1"
+  }
+ },
  "aliases": {
   "clk_50m": "PL_GCLK",
   "key0_n": "FPGA_KEY0",

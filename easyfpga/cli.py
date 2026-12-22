@@ -52,6 +52,11 @@ def cmd_doctor(a) -> int:
     else:
         ok = False
         print("[!!] no Vivado found -> easy-fpga config --vivado <install root>")
+    try:
+        from . import arm
+        print(f"[ok] Vitis (programs for the ARM of Zynq-7000): {arm.vitis(locator.find()['root'])['root']}")
+    except Exception:
+        print("[--] Vitis not found (optional, only for ARM programs)")
     init = _vivado_init()
     hooked = init.exists() and HOOK_BEGIN in init.read_text(errors="ignore")
     print(f"[{'ok' if hooked else '--'}] GUI hook {'installed' if hooked else 'not installed (optional: easy-fpga gui-hook install)'}")

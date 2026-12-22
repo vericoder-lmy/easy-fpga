@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import html
 import re
+import time
 from typing import Deque, List, Optional
 
 from PySide6.QtCore import QTimer, Qt
@@ -38,6 +39,7 @@ class TerminalWidget(QWidget):
     """Batched, filterable serial log viewer supporting ASCII, HEX, and Mixed formats."""
 
     MAX_ENTRIES = 4000
+    LINE_GAP_S = 0.1  # an unfinished line is shown when nothing follows for this long
 
     def __init__(self, theme: ThemePalette, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -50,6 +52,7 @@ class TerminalWidget(QWidget):
         self._auto_scroll = True
         self._word_wrap = True
         self._paused = False
+        self._rx_time = 0.0
         self._filter_text = ""
         self._filter_regex: Optional[re.Pattern[str]] = None
 
@@ -196,8 +199,22 @@ class TerminalWidget(QWidget):
                 self._filter_regex = re.compile(re.escape(self._filter_text), re.IGNORECASE)
         self._rerender_all()
 
+    @staticmethod
+    def _is_open_line(entry: TerminalEntry) -> bool:
+        return entry.direction == "RX" and entry.text_override is None and not entry.data.endswith(b"\n")
+
     def append_rx(self, data: bytes) -> None:
-        self._enqueue(TerminalEntry(self._now_ts(), "RX", data))
+        """USB serial chips deliver data in packets (often 32 bytes). In ASCII mode the packets of one line are joined,
+        so that every line of text becomes one entry."""
+        self._rx_time = time.monotonic()
+        if self._display_mode != "ascii":
+            self._enqueue(TerminalEntry(self._now_ts(), "RX", data))
+            return
+        for part in re.findall(rb"[^\n]*\n|[^\n]+", data):
+            if self._pending and self._is_open_line(self._pending[-1]):
+                self._pending[-1].data += part
+            else:
+                self._enqueue(TerminalEntry(self._now_ts(), "RX", part))
 
     def append_tx(self, data: bytes) -> None:
         self._enqueue(TerminalEntry(self._now_ts(), "TX", data))
@@ -220,6 +237,9 @@ class TerminalWidget(QWidget):
             return
         batch = self._pending
         self._pending = []
+        if (self._display_mode == "ascii" and self._is_open_line(batch[-1])
+                and time.monotonic() - self._rx_time < self.LINE_GAP_S):
+            self._pending.append(batch.pop())  # the rest of this line is probably on its way
 
         html_chunks: List[str] = []
         for entry in batch:

@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 
 from . import __version__
 from .bridge import BridgeError, TclError
-from .ops import auto, board, flow, hw, ila, ip, project, report, sim, xdc
+from .ops import auto, board, flow, hw, ila, ip, project, ps, report, sim, xdc
 from .ops.core import ToolError
 
 INSTRUCTIONS = f"""easy-fpga {__version__} - drives AMD/Xilinx Vivado for complete FPGA development.
@@ -28,8 +28,13 @@ Recommended workflow (each step returns structured data and actionable errors):
    parallel; snapshot_create before risky edits, snapshot_restore to roll back.
 8. On the board: hw_verify(confirm=True) programs and tests over UART with one verdict; if it fails, ila_insert +
    run_implementation + hw_program + ila_capture show the real on-chip signals.
-9. Anything else: run_tcl (full Tcl, nothing is locked). All changes are journaled to .easyfpga/journal.tcl.
-Rules: never program hardware (hw_program or hw_verify with programming) without the user's explicit consent. Report WNS/WHS honestly.
+9. Zynq-7000 ARM: ps_create(board) -> ps_export -> file_write C into sw/<app>/src -> ps_app_build -> ps_run(confirm=True):
+   clocks/DDR/MIO come from the board profile, the bare-metal C program runs over JTAG and its UART output is judged.
+   ps_axi_regs connects your PL logic to the ARM: one register table -> AXI slave, wiring, address, C header.
+   With an empty PL no synthesis is needed. Print PASS/FAIL in the C program so the verdict is automatic.
+   Start at power-on without a PC: ps_boot_image, then ps_flash (permanent, ask the user first) or BOOT.BIN on an SD card.
+10. Anything else: run_tcl (full Tcl, nothing is locked). All changes are journaled to .easyfpga/journal.tcl.
+Rules: never program hardware (hw_program, ps_run, ps_flash or hw_verify with programming) without the user's explicit consent. Report WNS/WHS honestly.
 Constraint kinds for xdc_set:
 {xdc.KINDS_DOC}
 """
@@ -62,6 +67,8 @@ TOOLS = [
     # simulation & hardware
     sim.sim_run, sim.hw_targets, sim.hw_program, hw.serial_ports, hw.serial_test, hw.hw_verify,
     ila.ila_insert, ila.ila_remove, ila.ila_capture,
+    # ARM processing system (Zynq-7000)
+    ps.ps_create, ps.ps_axi_regs, ps.ps_export, ps.ps_app_build, ps.ps_run, ps.ps_boot_image, ps.ps_flash,
 ]
 
 
