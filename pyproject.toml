@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "easy-fpga"
+version = "1.1.0"
+description = "Open-source AI-native FPGA development toolkit: MCP server that drives AMD/Xilinx Vivado"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2.0,<2", "anyio>=4"]
+keywords = ["fpga", "vivado", "xilinx", "amd", "mcp", "eda", "ai", "verilog", "vhdl"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.optional-dependencies]
+serial = ["pyserial>=3.5"]
+
+[project.scripts]
+easy-fpga = "easyfpga.cli:main"
+
+[tool.setuptools]
+packages = ["easyfpga", "easyfpga.ops"]
+
+[tool.setuptools.package-data]
+easyfpga = ["tcl/*.tcl", "boards/*.json"]

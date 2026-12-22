@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+tests/results/
+.Xil/
+*.jou
+*.log
+.dide/
+
+# local work, not part of the tool
+/projects/
+/promo/
+/u1.py
+
+# board vendor documents (copyright of the vendor) and generated files with local paths
+/docs/BX71*
+/tools/xcom-studio/*.spec

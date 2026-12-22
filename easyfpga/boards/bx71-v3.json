@@ -1,0 +1,487 @@
+{
+ "name": "bx71-v3",
+ "title": "BX71-V3 (Zynq-7020, XC7Z020-2CLG400I)",
+ "part": "xc7z020clg400-2",
+ "iostandard": "LVCMOS33",
+ "cfgbvs": "VCCO",
+ "config_voltage": "3.3",
+ "notes": "Bank 35 voltage is set by jumper P5: it must be 3.3 V for LVCMOS33 on GPIO0. JTAG index 0 is the ARM DAP.",
+ "source": "BX71开发板管脚信息表.xlsx; clock, polarity and jumper notes from projects/uart_reg_debug",
+ "aliases": {
+  "clk_50m": "PL_GCLK",
+  "key0_n": "FPGA_KEY0",
+  "led0": "FPGA_LED0"
+ },
+ "expansions": {
+  "GPIO1": {
+   "note": "add-on key/LED/7-seg/ADC/DAC module plugged into GPIO1 (far from the Ethernet port)",
+   "signals": {
+    "UART_TXD": "GPIO1_26",
+    "UART_RXD": "GPIO1_27",
+    "SW7": "GPIO1_6",
+    "SW6": "GPIO1_7",
+    "SW5": "GPIO1_4",
+    "SW4": "GPIO1_5",
+    "SW3": "GPIO1_2",
+    "SW2": "GPIO1_3",
+    "SW1": "GPIO1_0",
+    "SW0": "GPIO1_1",
+    "SEG7_SCLK": "GPIO1_12",
+    "SEG7_RCLK": "GPIO1_11",
+    "SEG7_DIO": "GPIO1_10",
+    "LED7": "GPIO1_25",
+    "LED6": "GPIO1_24",
+    "LED5": "GPIO1_23",
+    "LED4": "GPIO1_22",
+    "LED3": "GPIO1_16",
+    "LED2": "GPIO1_15",
+    "LED1": "GPIO1_14",
+    "LED0": "GPIO1_13",
+    "KEY4": "GPIO1_21",
+    "KEY3": "GPIO1_20",
+    "KEY2": "GPIO1_19",
+    "KEY1": "GPIO1_18",
+    "KEY0": "GPIO1_17",
+    "IR": "GPIO1_28",
+    "IIC_SDA": "GPIO1_9",
+    "IIC_SCL": "GPIO1_8",
+    "DAC_SCLK": "GPIO1_34",
+    "DAC_DIN": "GPIO1_33",
+    "DAC_CS_N": "GPIO1_35",
+    "ADC_SDAT": "GPIO1_30",
+    "ADC_SCLK": "GPIO1_29",
+    "ADC_SADDR": "GPIO1_31",
+    "ADC_CS_N": "GPIO1_32"
+   }
+  },
+  "GPIO0": {
+   "note": "same module plugged into GPIO0 (near the Ethernet port)",
+   "signals": {
+    "UART_TXD": "GPIO0_26",
+    "UART_RXD": "GPIO0_27",
+    "SW7": "GPIO0_6",
+    "SW6": "GPIO0_7",
+    "SW5": "GPIO0_4",
+    "SW4": "GPIO0_5",
+    "SW3": "GPIO0_2",
+    "SW2": "GPIO0_3",
+    "SW1": "GPIO0_0",
+    "SW0": "GPIO0_1",
+    "SEG7_SCLK": "GPIO0_12",
+    "SEG7_RCLK": "GPIO0_11",
+    "SEG7_DIO": "GPIO0_10",
+    "LED7": "GPIO0_25",
+    "LED6": "GPIO0_24",
+    "LED5": "GPIO0_23",
+    "LED4": "GPIO0_22",
+    "LED3": "GPIO0_16",
+    "LED2": "GPIO0_15",
+    "LED1": "GPIO0_14",
+    "LED0": "GPIO0_13",
+    "KEY4": "GPIO0_21",
+    "KEY3": "GPIO0_20",
+    "KEY2": "GPIO0_19",
+    "KEY1": "GPIO0_18",
+    "KEY0": "GPIO0_17",
+    "IR": "GPIO0_28",
+    "IIC_SDA": "GPIO0_9",
+    "IIC_SCL": "GPIO0_8",
+    "DAC_SCLK": "GPIO0_34",
+    "DAC_DIN": "GPIO0_33",
+    "DAC_CS_N": "GPIO0_35",
+    "ADC_SDAT": "GPIO0_30",
+    "ADC_SCLK": "GPIO0_29",
+    "ADC_SADDR": "GPIO0_31",
+    "ADC_CS_N": "GPIO0_32"
+   }
+  }
+ },
+ "pins": {
+  "PL_GCLK": {
+   "pin": "U18",
+   "freq_mhz": 50.0,
+   "note": "on-board 50 MHz oscillator"
+  },
+  "FPGA_KEY0": {
+   "pin": "T19",
+   "note": "push button, active low"
+  },
+  "FPGA_LED0": {
+   "pin": "T10",
+   "note": "LED, active high"
+  },
+  "DVI_CLK_N": {
+   "pin": "P19",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_CLK_P": {
+   "pin": "N18",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_TX0_N": {
+   "pin": "W20",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_TX0_P": {
+   "pin": "V20",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_TX1_N": {
+   "pin": "U20",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_TX1_P": {
+   "pin": "T20",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_TX2_N": {
+   "pin": "P20",
+   "iostandard": "TMDS_33"
+  },
+  "DVI_TX2_P": {
+   "pin": "N20",
+   "iostandard": "TMDS_33"
+  },
+  "GPIO0_0": {
+   "pin": "L14"
+  },
+  "GPIO0_1": {
+   "pin": "L15"
+  },
+  "GPIO0_2": {
+   "pin": "K14"
+  },
+  "GPIO0_3": {
+   "pin": "J14"
+  },
+  "GPIO0_4": {
+   "pin": "H15"
+  },
+  "GPIO0_5": {
+   "pin": "G15"
+  },
+  "GPIO0_6": {
+   "pin": "F16"
+  },
+  "GPIO0_7": {
+   "pin": "F17"
+  },
+  "GPIO0_8": {
+   "pin": "E17"
+  },
+  "GPIO0_9": {
+   "pin": "D18"
+  },
+  "GPIO0_10": {
+   "pin": "B19"
+  },
+  "GPIO0_11": {
+   "pin": "A20"
+  },
+  "GPIO0_12": {
+   "pin": "C20"
+  },
+  "GPIO0_13": {
+   "pin": "B20"
+  },
+  "GPIO0_14": {
+   "pin": "D19"
+  },
+  "GPIO0_15": {
+   "pin": "D20"
+  },
+  "GPIO0_16": {
+   "pin": "E18"
+  },
+  "GPIO0_17": {
+   "pin": "E19"
+  },
+  "GPIO0_18": {
+   "pin": "F19"
+  },
+  "GPIO0_19": {
+   "pin": "F20"
+  },
+  "GPIO0_20": {
+   "pin": "G19"
+  },
+  "GPIO0_21": {
+   "pin": "G20"
+  },
+  "GPIO0_22": {
+   "pin": "J18"
+  },
+  "GPIO0_23": {
+   "pin": "H18"
+  },
+  "GPIO0_24": {
+   "pin": "J20"
+  },
+  "GPIO0_25": {
+   "pin": "H20"
+  },
+  "GPIO0_26": {
+   "pin": "K19"
+  },
+  "GPIO0_27": {
+   "pin": "J19"
+  },
+  "GPIO0_28": {
+   "pin": "K17"
+  },
+  "GPIO0_29": {
+   "pin": "K18"
+  },
+  "GPIO0_30": {
+   "pin": "L16"
+  },
+  "GPIO0_31": {
+   "pin": "L17"
+  },
+  "GPIO0_32": {
+   "pin": "L19"
+  },
+  "GPIO0_33": {
+   "pin": "L20"
+  },
+  "GPIO0_34": {
+   "pin": "M19",
+   "note": "used as UART TX (FPGA -> USB-TTL RXD) in uart_reg_debug"
+  },
+  "GPIO0_35": {
+   "pin": "M20",
+   "note": "used as UART RX (USB-TTL TXD -> FPGA) in uart_reg_debug; enable the pull-up"
+  },
+  "GPIO1_0": {
+   "pin": "P15"
+  },
+  "GPIO1_1": {
+   "pin": "P14"
+  },
+  "GPIO1_2": {
+   "pin": "N17"
+  },
+  "GPIO1_3": {
+   "pin": "P16"
+  },
+  "GPIO1_4": {
+   "pin": "R18"
+  },
+  "GPIO1_5": {
+   "pin": "P18"
+  },
+  "GPIO1_6": {
+   "pin": "U17"
+  },
+  "GPIO1_7": {
+   "pin": "T17"
+  },
+  "GPIO1_8": {
+   "pin": "Y19"
+  },
+  "GPIO1_9": {
+   "pin": "W19"
+  },
+  "GPIO1_10": {
+   "pin": "V18"
+  },
+  "GPIO1_11": {
+   "pin": "R16"
+  },
+  "GPIO1_12": {
+   "pin": "W16"
+  },
+  "GPIO1_13": {
+   "pin": "T16"
+  },
+  "GPIO1_14": {
+   "pin": "T15"
+  },
+  "GPIO1_15": {
+   "pin": "U15"
+  },
+  "GPIO1_16": {
+   "pin": "T14"
+  },
+  "GPIO1_17": {
+   "pin": "U14"
+  },
+  "GPIO1_18": {
+   "pin": "W18"
+  },
+  "GPIO1_19": {
+   "pin": "T12"
+  },
+  "GPIO1_20": {
+   "pin": "R14"
+  },
+  "GPIO1_21": {
+   "pin": "U13"
+  },
+  "GPIO1_22": {
+   "pin": "V17"
+  },
+  "GPIO1_23": {
+   "pin": "Y18"
+  },
+  "GPIO1_24": {
+   "pin": "V16"
+  },
+  "GPIO1_25": {
+   "pin": "Y17"
+  },
+  "GPIO1_26": {
+   "pin": "V15"
+  },
+  "GPIO1_27": {
+   "pin": "Y16"
+  },
+  "GPIO1_28": {
+   "pin": "Y14"
+  },
+  "GPIO1_29": {
+   "pin": "W15"
+  },
+  "GPIO1_30": {
+   "pin": "W13"
+  },
+  "GPIO1_31": {
+   "pin": "W14"
+  },
+  "GPIO1_32": {
+   "pin": "V12"
+  },
+  "GPIO1_33": {
+   "pin": "V13"
+  },
+  "GPIO1_34": {
+   "pin": "T11"
+  },
+  "GPIO1_35": {
+   "pin": "U12"
+  },
+  "PL_ENET0_GTX_CLK": {
+   "pin": "H17"
+  },
+  "PL_ENET0_INT_N": {
+   "pin": "N15"
+  },
+  "PL_ENET0_MDC": {
+   "pin": "R17"
+  },
+  "PL_ENET0_MDIO": {
+   "pin": "R19"
+  },
+  "PL_ENET0_RESET": {
+   "pin": "G17"
+  },
+  "PL_ENET0_RX_CLK": {
+   "pin": "H16"
+  },
+  "PL_ENET0_RX_DATA0": {
+   "pin": "M15"
+  },
+  "PL_ENET0_RX_DATA1": {
+   "pin": "M17"
+  },
+  "PL_ENET0_RX_DATA2": {
+   "pin": "M14"
+  },
+  "PL_ENET0_RX_DATA3": {
+   "pin": "N16"
+  },
+  "PL_ENET0_RX_DV": {
+   "pin": "M18"
+  },
+  "PL_ENET0_TX_DATA0": {
+   "pin": "J16"
+  },
+  "PL_ENET0_TX_DATA1": {
+   "pin": "G18"
+  },
+  "PL_ENET0_TX_DATA2": {
+   "pin": "K16"
+  },
+  "PL_ENET0_TX_DATA3": {
+   "pin": "J15"
+  },
+  "PL_ENET0_TX_EN": {
+   "pin": "G14"
+  },
+  "PL_B13_L11_N": {
+   "pin": "W6"
+  },
+  "PL_B13_L11_P": {
+   "pin": "V6"
+  },
+  "PL_B13_L12_N": {
+   "pin": "U5"
+  },
+  "PL_B13_L12_P": {
+   "pin": "T5"
+  },
+  "PL_B13_L13_N": {
+   "pin": "U8"
+  },
+  "PL_B13_L13_P": {
+   "pin": "U9"
+  },
+  "PL_B13_L14_N": {
+   "pin": "Y11"
+  },
+  "PL_B13_L14_P": {
+   "pin": "W11"
+  },
+  "PL_B13_L15_N": {
+   "pin": "V10"
+  },
+  "PL_B13_L15_P": {
+   "pin": "V11"
+  },
+  "PL_B13_L16_N": {
+   "pin": "Y13"
+  },
+  "PL_B13_L16_P": {
+   "pin": "Y12"
+  },
+  "PL_B13_L17_N": {
+   "pin": "V7"
+  },
+  "PL_B13_L17_P": {
+   "pin": "U7"
+  },
+  "PL_B13_L18_N": {
+   "pin": "Y6"
+  },
+  "PL_B13_L18_P": {
+   "pin": "Y7"
+  },
+  "PL_B13_L19_N": {
+   "pin": "W8"
+  },
+  "PL_B13_L19_P": {
+   "pin": "V8"
+  },
+  "PL_B13_L20_N": {
+   "pin": "Y8"
+  },
+  "PL_B13_L20_P": {
+   "pin": "Y9"
+  },
+  "PL_B13_L21_N": {
+   "pin": "W9"
+  },
+  "PL_B13_L21_P": {
+   "pin": "W10"
+  },
+  "PL_B13_L22_N": {
+   "pin": "U10"
+  },
+  "PL_B13_L22_P": {
+   "pin": "T9"
+  },
+  "PL_B13_V5": {
+   "pin": "V5"
+  }
+ }
+}
