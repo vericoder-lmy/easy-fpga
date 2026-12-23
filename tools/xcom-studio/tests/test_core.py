@@ -2,12 +2,17 @@
 
 import os
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+# The window saves its theme and presets there: never use the settings of the person who runs the tests
+_SETTINGS = tempfile.TemporaryDirectory(prefix="xcomtest_")
+os.environ["APPDATA"] = _SETTINGS.name
 
 from xcom_studio.protocol import (
     append_checksum,
