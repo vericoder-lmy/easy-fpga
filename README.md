@@ -48,7 +48,7 @@
 | ![寄存器实时监测](docs/images/serial-registers.jpg) | ![实时波形](docs/images/serial-waveform.jpg) |
 | **寄存器，实时看**：896 个 32 位寄存器连续轮询，按位改写，一键自检 | **看波形**：串口数据直接画成多通道曲线 |
 
-使用方法见下文[寄存器访问与串口助手](#寄存器访问与串口助手)。FPGA 端的串口调试模块暂时不公开。
+[**下载 XCOM-Studio.exe（Windows，免安装，41.5 MB）**](https://github.com/vericoder-lmy/easy-fpga/releases/latest/download/XCOM-Studio.exe)，使用方法见下文[寄存器访问与串口助手](#寄存器访问与串口助手)。FPGA 端的串口调试模块暂时不公开。
 
 画面取自项目宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71（包括 ARM 的输出）；"AI 助手"对话框是示意图。
 
@@ -170,6 +170,8 @@ if (pl_regs_read(PL_REGS_KEY)) { ... }
 > **说明**：FPGA 端的串口调试模块（工程 `uart_reg_debug`）**暂时不公开**，本仓库只提供上位机。没有它也可以用内置的虚拟串口体验全部功能；如果你自己的 FPGA 设计实现了下面的命令格式，也能直接接上使用。
 
 ### 启动
+
+Windows 上可以直接从 [Releases](https://github.com/vericoder-lmy/easy-fpga/releases/latest) 下载 `XCOM-Studio.exe`，双击运行，不需要 Python。从源码运行：
 
 ```powershell
 cd tools\xcom-studio

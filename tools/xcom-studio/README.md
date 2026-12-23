@@ -22,7 +22,7 @@
 ## 运行方式
 
 ### 1. 直接运行独立 EXE
-双击 `dist\XCOM-Studio.exe` 即可运行（无需安装 Python 环境）。
+从 [Releases](https://github.com/vericoder-lmy/easy-fpga/releases/latest) 下载 `XCOM-Studio.exe`，双击即可运行（无需安装 Python 环境）；自己打包的在 `dist\` 目录里。
 
 ### 2. 从源码运行
 ```powershell
