@@ -158,6 +158,7 @@ int main(void)
     u32 n;
     u32 khz;
     u32 seconds = 0U;
+    u64 product;
 
     xil_printf("\r\n\r\nARM <-> PL over AXI, registers at 0x%08x\r\n", PL_REGS_BASE);
     n = expect("ID", pl_regs_read(PL_REGS_ID), ID_VALUE);
@@ -189,7 +190,9 @@ int main(void)
         seconds++;
         pl_regs_write(PL_REGS_MUL_A, seconds);
         pl_regs_write(PL_REGS_MUL_B, 1000003U);
-        xil_printf("%4d s  ticks 0x%08x  PL: %d x 1000003 = %d  key %s\r\n", seconds, pl_regs_read(PL_REGS_TICKS), seconds,
-                   pl_regs_read(PL_REGS_MUL_LO), (pl_regs_read(PL_REGS_KEY) != 0U) ? "pressed" : "up");
+        product = ((u64)pl_regs_read(PL_REGS_MUL_HI) << 32) | pl_regs_read(PL_REGS_MUL_LO);
+        /* xil_printf cannot print 64 bits, and the product passes 32 bits after an hour: millions, then the last 6 digits */
+        xil_printf("%4d s  ticks 0x%08x  PL: %d x 1000003 = %d%06d  key %s\r\n", seconds, pl_regs_read(PL_REGS_TICKS), seconds,
+                   (u32)(product / 1000000U), (u32)(product % 1000000U), (pl_regs_read(PL_REGS_KEY) != 0U) ? "pressed" : "up");
     }
 }

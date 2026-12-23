@@ -293,7 +293,7 @@ python tests\e2e_full.py          # 在真实 Vivado 上跑基础功能验收（
 python tests\e2e_v11.py           # v1.1 新功能验收（约 12 分钟，需要约 9 GB 可用内存）
 python tests\e2e_full.py --only 3,4
 python tests\hw_bx71.py --program --port COM17   # 真实开发板 BX71-V3：会替换 FPGA 里正在运行的程序（约 8 分钟，先跑过 e2e_v11）
-python tests\hw_bx71_ps.py --run --bit           # 真实开发板 BX71-V3：ARM 从空工程到串口输出（约 5 分钟，会复位 ARM 并清掉 PL；加 --flash 会写 QSPI Flash）
+python tests\hw_bx71_ps.py --run --bit           # 真实开发板 BX71-V3：ARM 从空工程到串口输出（约 8 分钟，会复位 ARM 并清掉 PL；加 --flash 会写 QSPI Flash）
 python tests\hw_bx71_axi.py --run               # 真实开发板 BX71-V3：ARM 通过 AXI 读写 PL 寄存器（约 7 分钟，不写 Flash）
 ```
 覆盖范围：会话、工程、文件、lint、仿真（通过/失败/超时）、clk_wiz 与 FIFO IP、约束、综合、时序违例诊断、修复后一键出 bitstream、全部报告、并行策略、含 IP 的系统仿真、崩溃自愈、Block Design、MCP stdio 协议。
@@ -306,7 +306,7 @@ python tests\hw_bx71_axi.py --run               # 真实开发板 BX71-V3：ARM 
 
 **实测**（2026-12-21，Windows 11，Vivado 2022.1）：`e2e_full` **60/60**（xc7a35tcsg324-1），`e2e_v11` **45/45**（xc7z020clg400-2；之后新增的 1 项单独运行通过），离线测试 10/10；
 真实开发板 BX71-V3 `hw_bx71` **12/12**（2026-12-22）：快速构建和默认构建下载后，工程自带的串口测试 37/37；ILA 按串口收到的字节触发并抓到正确波形。
-ARM 部分（2026-12-22，同一块板）：`hw_bx71_ps` **24/24**（不含 Flash），之后单独完成 QSPI 写入、逐字节回读和断电重启自动运行；`hw_bx71_axi` **16/16**。
+ARM 部分（2026-12-22，同一块板）：`hw_bx71_ps` **27/27**（不含 Flash），之后单独完成 QSPI 写入、逐字节回读和断电重启自动运行；`hw_bx71_axi` **16/16**。
 GUI 测试 5/5 是 v1.0 时的结果，v1.1 没有重跑。
 **尚未实测**：其他开发板和下载器、Linux、其他 Vivado 版本。
 演示设计：未流水线的 MAC 在 150 MHz 下 WNS -1.328 ns，诊断指向 DSP 和逻辑级数；按建议加流水线后，`build_all` 一次通过，
