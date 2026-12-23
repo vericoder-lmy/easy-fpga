@@ -6,7 +6,7 @@
 
 ![easy-fpga 宣传片动态预览](docs/images/preview.webp)
 
-以上是宣传片的动态预览。完整视频（124 秒，720p，带配乐）：[**下载 MP4（13.8 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
+以上是宣传片的动态预览。完整视频（74 秒，720p，带配乐）：[**下载 MP4（12.7 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
 
 ![AI 直接连上 Vivado](docs/images/connect.jpg)
 
@@ -50,7 +50,7 @@
 
 [**下载 XCOM-Studio.exe（Windows，免安装，41.5 MB）**](https://github.com/vericoder-lmy/easy-fpga/releases/latest/download/XCOM-Studio.exe)，使用方法见下文[寄存器访问与串口助手](#寄存器访问与串口助手)。FPGA 端的串口调试模块暂时不公开。
 
-画面取自项目的上一版宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71（包括 ARM 的输出）；"AI 助手"对话框是示意图。
+画面取自项目较早一版的宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71（包括 ARM 的输出）；"AI 助手"对话框是示意图。
 
 ---
 
