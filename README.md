@@ -6,7 +6,7 @@
 
 ![easy-fpga 宣传片动态预览](docs/images/preview.webp)
 
-以上是宣传片的动态预览。完整视频（96 秒，720p，带配乐）：[**下载 MP4（10.7 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
+以上是宣传片的动态预览。完整视频（124 秒，720p，带配乐）：[**下载 MP4（13.8 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
 
 ![AI 直接连上 Vivado](docs/images/connect.jpg)
 
@@ -50,7 +50,7 @@
 
 [**下载 XCOM-Studio.exe（Windows，免安装，41.5 MB）**](https://github.com/vericoder-lmy/easy-fpga/releases/latest/download/XCOM-Studio.exe)，使用方法见下文[寄存器访问与串口助手](#寄存器访问与串口助手)。FPGA 端的串口调试模块暂时不公开。
 
-画面取自项目宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71（包括 ARM 的输出）；"AI 助手"对话框是示意图。
+画面取自项目的上一版宣传片。Vivado 和串口助手的界面是真实截图，串口助手的数据来自真实开发板 BX71（包括 ARM 的输出）；"AI 助手"对话框是示意图。
 
 ---
 
@@ -306,7 +306,7 @@ python tests\hw_bx71_axi.py --run               # 真实开发板 BX71-V3：ARM 
 
 `python tests\gui_attach_test.py` 测试 GUI 附着模式：真实打开 Vivado 窗口，附着后自动操作，最后关闭。
 
-**实测**（v1.2，2026-12-22，Windows 11，Vivado 2022.1）：`e2e_full` **60/60**（xc7a35tcsg324-1）；`e2e_v11` 完整运行 45/46（xc7z020clg400-2），剩下 1 项是测试的预期过时，改正后单独运行通过；离线测试全部通过；
+**实测**（v1.2，2026-12-22，Windows 11，Vivado 2022.1）：`e2e_full` **60/60**（xc7a35tcsg324-1，2026-12-23 重跑）；`e2e_v11` 完整运行 45/46（xc7z020clg400-2），剩下 1 项是测试的预期过时，改正后单独运行通过；离线测试全部通过；
 真实开发板 BX71-V3 `hw_bx71` **12/12**（2026-12-22）：快速构建和默认构建下载后，工程自带的串口测试 37/37；ILA 按串口收到的字节触发并抓到正确波形。
 ARM 部分（2026-12-22，同一块板）：`hw_bx71_ps` **27/27**（不含 Flash），之后单独完成 QSPI 写入、逐字节回读和断电重启自动运行；`hw_bx71_axi` **16/16**。
 GUI 测试 5/5 是 v1.0 时的结果，之后的版本没有重跑。
