@@ -113,11 +113,32 @@ def s3_move():
     check("project still lints clean", project.hdl_lint()["ok"])
 
 
+def not_below(top):
+    """Design modules that `top` does not instantiate, directly or indirectly: read from the source text, without Vivado."""
+    body, design = {}, set()
+    for d in ("src", "sim"):
+        for f in sorted((PROJ / d).rglob("*.*v")):
+            text = re.sub(r"//[^\n]*|/\*.*?\*/", " ", f.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+            for m in re.finditer(r"\bmodule\s+(\w+)(.*?)\bendmodule\b", text, re.S):
+                body[m[1]] = m[2]
+                if d == "src":
+                    design.add(m[1])
+    seen, todo = set(), [top]
+    while todo:
+        n = todo.pop()
+        if n not in seen:
+            seen.add(n)
+            todo += [k for k in body if re.search(rf"\b{k}\s*(#\s*\(|\w+\s*\()", body[n])]
+    return design - seen
+
+
 def s4_coverage():
     r = sim.sim_run(TB, coverage=True)
     c = r.get("coverage", {})
     check("simulation PASS with coverage", r["verdict"] == "pass" and c.get("signals", 0) > 100, [r["verdict"], c])
-    check("never simulated modules are named", {"cgu_ctrl", "fpga_top"} <= {m["module"] for m in c.get("never_simulated", [])}, c)
+    want = not_below(TB)
+    check("exactly the modules that the testbench does not reach are named", "fpga_top" in want
+          and want == {m["module"] for m in c.get("never_simulated", [])}, [sorted(want), c])
     dead = {m["module"]: m["signals"] for m in c.get("never_toggled", [])}
     check("untested overflow path is found, parameters are not listed", "overflow_flag" in dead.get("uart_rx_fifo", [])
           and not any(s.isupper() for v in dead.values() for s in v), dead)
