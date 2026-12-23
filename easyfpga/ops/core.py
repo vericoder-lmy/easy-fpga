@@ -107,7 +107,7 @@ class Engine:
         st = run.get("STATUS", "")
         if "ERROR" in st.upper():
             return False
-        m = re.match(r"(\w+) Complete!", st)
+        m = re.match(r"(\w+) Complete[!,]", st)  # also "route_design Complete, Failed Timing!"
         if not m:
             return False
         if step and m.group(1) in IMPL_STEPS and step in IMPL_STEPS:

@@ -95,6 +95,16 @@ def test_failure_without_error_tag():
     assert A.failure_lines(log) == ["couldn't read file \"D:/V/unimacro_verilog.tcl\": No error", "synth_design failed"]
 
 
+def test_run_status_with_failed_timing():
+    """A routed design that misses timing is finished, and exactly the one that needs timing analysis."""
+    from easyfpga.ops import flow
+    from easyfpga.ops.core import E
+    bad = {"STATUS": "route_design Complete, Failed Timing!"}
+    assert E.run_done_ok(bad, "route_design") and not E.run_done_ok(bad, "write_bitstream")
+    assert flow._terminal(bad, "route_design", 0.0) and not flow._terminal(bad, "write_bitstream", 0.0)
+    assert E.run_done_ok({"STATUS": "route_design Complete!"}) and not E.run_done_ok({"STATUS": "Running Route Design..."})
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

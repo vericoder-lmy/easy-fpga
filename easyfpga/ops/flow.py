@@ -16,7 +16,7 @@ def _terminal(run: dict, target: str | None, started: float) -> bool:
     st = run.get("STATUS", "")
     if "ERROR" in st.upper() or "Cancelled" in st or "cancelled" in st:
         return True
-    m = re.match(r"(\w+) Complete!", st)
+    m = re.match(r"(\w+) Complete[!,]", st)  # also "route_design Complete, Failed Timing!"
     if m:
         if target and target in IMPL_STEPS and m.group(1) in IMPL_STEPS:
             return IMPL_STEPS.index(m.group(1)) >= IMPL_STEPS.index(target)
