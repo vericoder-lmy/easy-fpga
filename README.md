@@ -4,6 +4,63 @@
 
 *Open-source MCP server that lets AI agents drive AMD/Xilinx Vivado: RTL, simulation, IP, constraints, timing closure, bitstream, on-board test.*
 
+## 安装：把这段话直接发给 AI 即可
+
+点代码块右上角的复制按钮，粘贴给你正在用的 AI（Claude Code、Cursor、Codex、Antigravity 等能在本机执行命令的 AI），它会自己下载、安装并测试。
+
+```text
+请在这台电脑上帮我安装 easy-fpga，并确认它能用。
+它是一个开源的 MCP 服务器，装好以后，你就可以直接操作 Vivado 做 FPGA 开发。
+项目地址：https://github.com/vericoder-lmy/easy-fpga
+
+请直接动手完成下面的步骤，不要只告诉我怎么做。需要联网或写文件的权限时，向我申请。
+
+1. 检查条件
+   需要 64 位 Windows 10 / 11，并且你能在这台电脑上执行命令；不满足就停下来告诉我原因。
+   Vivado 要事先装好，但不用你去找，安装程序会自动找到它。
+   不需要安装 Python，也不需要管理员权限。
+
+2. 下载并解压
+   从项目的 Releases 下载安装包（约 23 MB）：
+   https://github.com/vericoder-lmy/easy-fpga/releases/latest/download/easy-fpga-windows.zip
+   放到一个新建的空文件夹，例如 %TEMP%\easy-fpga-setup，完整解压，得到 easy-fpga 文件夹。
+   下载失败就告诉我检查网络或代理，不要改用其他来源的文件。
+
+3. 安装
+   进入解压出来的 easy-fpga 文件夹，执行：
+   ./python/python.exe -X utf8 installer.py install --quiet
+   退出码 0 表示成功。它会做这几件事：
+   - 把程序放到 %LOCALAPPDATA%\Programs\easy-fpga
+   - 找到 Vivado，并接到本机已有的 Claude Code、Claude Desktop、Cursor、Codex、Antigravity
+   - 在 Vivado_init.tcl 末尾加一小段，让以后打开的 Vivado 窗口自动接入
+   如果提示 easy-fpga 正在被 AI 客户端使用，说明以前装过。不要强行结束进程，
+   请告诉我：先完全退出 AI 客户端，再双击解压文件夹里的“安装.bat”完成更新。
+
+4. 确认你自己也接上了
+   如果你所在的 AI 客户端不在上面的名单里，读取安装文件夹里的 mcp.json，
+   把其中的 easy-fpga 这一项加到你的 MCP 设置里，保留原有的其他项。
+
+5. 测试
+   执行 %LOCALAPPDATA%\Programs\easy-fpga\easy-fpga.cmd doctor --live
+   它会在后台启动一次 Vivado，第一次可能比较慢，请把命令超时设为 5 分钟以上。
+   输出里有 echo test: 42，就说明已经连通 Vivado。
+   如果显示 no Vivado found，问我 Vivado 装在哪里，然后执行（路径换成我给你的）：
+   %LOCALAPPDATA%\Programs\easy-fpga\easy-fpga.cmd config --vivado "D:\Xilinx\Vivado\2022.1"
+   再重新测试一次。
+
+6. 告诉我结果
+   - 装在哪里、用的是哪个版本的 Vivado、接到了哪些 AI 客户端、测试是否通过
+   - 有失败的步骤就贴出原始报错，不要当作成功
+   - 提醒我：退出并重新打开 AI 客户端，然后说“用 easy-fpga 检查一下 Vivado 的状态”
+   - 以后想卸载：Windows 设置 → 应用 → easy-fpga
+
+注意：不要改动 Vivado 的安装文件、我的工程和其他 MCP 设置；安装过程中不要连接或烧录开发板。
+```
+
+想自己动手装，见下文[手动安装](#手动安装)。
+
+---
+
 ![easy-fpga 宣传片动态预览](docs/images/preview.webp)
 
 以上是宣传片的动态预览。完整视频（74 秒，720p，带配乐）：[**下载 MP4（12.7 MB）**](https://github.com/vericoder-lmy/easy-fpga/raw/main/docs/video/easy-fpga.mp4)
@@ -73,7 +130,9 @@ easy-fpga MCP server (Python)
 Vivado 内的 ef_server.tcl + ef_lib.tcl（结构化查询库，自动热更新）
 ```
 
-## 安装
+## 手动安装
+
+不想自己装的话，把开头[那段话](#安装把这段话直接发给-ai-即可)发给 AI 就行。
 
 需要：Windows 10 / 11、已经装好的 Vivado、一个支持 MCP 的 AI 客户端。
 
