@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from .. import hdl
+from .. import hdl, locator
 from . import sim
 from .core import E, ToolError
 from .project import _resolve
@@ -123,6 +123,14 @@ def _bit_age(bitstream: str) -> dict:
     return {"bitstream": str(bit), "stale_sources": newer}
 
 
+def _python_for(script: Path) -> list[str]:
+    """Command that runs a test script of the project; `easy-fpga config --python` selects another Python for it."""
+    py = locator.load_config().get("python") or sys.executable
+    if py == sys.executable and sys.flags.isolated:  # Python of the Windows installer: does not search the folder of the script
+        return [py, "-c", "import os, runpy, sys; sys.argv.pop(0); sys.path.insert(0, os.path.dirname(sys.argv[0])); runpy.run_path(sys.argv[0], run_name='__main__')", str(script)]
+    return [py, str(script)]
+
+
 def hw_verify(steps: list | None = None, script: str = "", port: str = "", baud: int = 115200, eol: str = "\r\n",
               script_args: list[str] | None = None, bitstream: str = "", program: bool = True, confirm: bool = False,
               allow_stale: bool = False, settle_s: float = 0.5, timeout_s: int = 300) -> dict:
@@ -154,7 +162,7 @@ def hw_verify(steps: list | None = None, script: str = "", port: str = "", baud:
         t = serial_test(steps, port, baud, eol)
     else:
         args = script_args if script_args is not None else ["--port", port, "--baud", str(baud)]
-        rc, txt, late = hdl._run([sys.executable, str(test), *map(str, args)], test.parent, timeout_s,
+        rc, txt, late = hdl._run([*_python_for(test), *map(str, args)], test.parent, timeout_s,
                                  {**os.environ, "PYTHONIOENCODING": "utf-8"})
         t = {"verdict": "timeout" if late else "pass" if rc == 0 else "fail", "ok": rc == 0 and not late, "exit_code": rc,
              "output": txt.splitlines()[-120:]}

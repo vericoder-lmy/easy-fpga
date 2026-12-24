@@ -1,0 +1,61 @@
+easy-fpga @VERSION@  Windows 安装包
+================================
+
+让 AI（Claude Code、Cursor、Codex 等）直接操作 Vivado 做 FPGA 开发。开源、免费、只在本机运行（MIT 协议）。
+主页和完整说明：https://github.com/vericoder-lmy/easy-fpga
+
+
+安装前需要
+----------
+1. Windows 10 或 11（64 位）
+2. 已经装好的 Vivado（在 2022.1 上测试过）
+3. 一个支持 MCP 的 AI 客户端：Claude Code、Claude Desktop、Cursor、Codex 或 Antigravity
+不需要安装 Python，安装包里自带。
+
+
+安装
+----
+1. 把整个压缩包解压到任意位置
+2. 双击 安装.bat，按回车
+   如果 Windows 提示"未知发布者"：点"更多信息"，再点"仍要运行"
+3. 退出并重新打开 AI 客户端，对它说：用 easy-fpga 检查一下 Vivado 的状态
+装完以后，解压出来的文件夹可以删除。
+
+
+它改了什么
+----------
+- 程序放在 %LOCALAPPDATA%\Programs\easy-fpga（约 65 MB）
+- 在你选择的 AI 客户端的 MCP 设置里加一项 easy-fpga，原设置文件旁边留一份备份（.easy-fpga.bak）
+- Claude Code：另外放一份使用指南到 用户文件夹\.claude\skills\easy-fpga
+- 可选：在 %APPDATA%\Xilinx\Vivado\Vivado_init.tcl 末尾加一小段，让以后打开的 Vivado 窗口自动接入
+- 在 Windows 的"应用"列表里登记，方便卸载
+不改 Vivado 本身，不改系统设置，不需要管理员权限。
+设置、板卡档案和日志在 用户文件夹\.easyfpga
+
+
+其他 AI 客户端（Windsurf、Trae、Cherry Studio 等）
+--------------------------------------------------
+在它的 MCP 设置里新增一个本地（stdio）服务器，把安装文件夹里 mcp.json 的内容粘贴进去。
+
+
+更新
+----
+下载新的压缩包，退出 AI 客户端，再运行一次 安装.bat。
+
+
+卸载
+----
+退出 AI 客户端，然后 Windows 设置 -> 应用 -> easy-fpga -> 卸载，或者双击安装文件夹里的 卸载.bat。
+
+
+命令行（可选）
+--------------
+安装文件夹里的 easy-fpga.cmd：
+  easy-fpga.cmd doctor --live      检查安装，并启动一次 Vivado 测试连接
+  easy-fpga.cmd config --vivado D:\Xilinx\Vivado\2022.1      指定 Vivado
+安装时不想回答问题：安装.bat --quiet（其他选项：安装.bat --help）
+
+
+第三方组件
+----------
+Python（PSF 许可证，python\LICENSE.txt）以及 python\Lib\site-packages 里的开源库，许可证在各自的 dist-info 文件夹里。

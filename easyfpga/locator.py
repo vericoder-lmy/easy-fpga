@@ -58,6 +58,21 @@ def _vkey(v: str):
     return tuple(int(x) for x in re.findall(r"\d+", v)) or (0,)
 
 
+def _shortcuts() -> list[str]:
+    """vivado.bat of the Start menu entries: finds Vivado in any folder (Windows)."""
+    out = []
+    for v in ("ProgramData", "APPDATA") if IS_WIN else ():
+        base = Path(os.environ.get(v) or "?") / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+        for f in base.glob("**/*Vivado*.lnk"):
+            try:
+                raw = f.read_bytes()
+            except OSError:
+                continue
+            for k in (0, 1):  # the arguments are UTF-16 at an even or odd position
+                out += re.findall(r"[A-Za-z]:[\\/][^\x00-\x1f\"<>|?*:]*?[\\/]bin[\\/]vivado\.bat", raw[k:].decode("utf-16-le", "ignore"))
+    return out
+
+
 def candidates() -> list[Path]:
     seen: dict[str, Path] = {}
 
@@ -88,6 +103,8 @@ def candidates() -> list[Path]:
     for pat in patterns:
         for g in glob.glob(pat):
             add(g)
+    for p in _shortcuts():
+        add(p)
     return sorted(seen.values(), key=lambda r: _vkey(_version_of(r)), reverse=True)
 
 

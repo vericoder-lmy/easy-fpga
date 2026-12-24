@@ -75,6 +75,19 @@ Vivado 内的 ef_server.tcl + ef_lib.tcl（结构化查询库，自动热更新�
 
 ## 安装
 
+需要：Windows 10 / 11、已经装好的 Vivado、一个支持 MCP 的 AI 客户端。
+
+### 方法一：安装包（推荐，不用装 Python）
+
+1. 下载 [**easy-fpga-windows.zip**（23 MB）](https://github.com/vericoder-lmy/easy-fpga/releases/latest/download/easy-fpga-windows.zip)，把整个压缩包解压
+2. 双击 `安装.bat`，按回车。它会自动找到 Vivado，并接到本机的 Claude Code、Claude Desktop、Cursor、Codex、Antigravity。Windows 提示"未知发布者"时，点"更多信息" → "仍要运行"
+3. 退出并重新打开 AI 客户端，对它说：**用 easy-fpga 检查一下 Vivado 的状态**
+
+不需要管理员权限，不改 Vivado 本身。它具体改了什么、怎么更新和卸载，见压缩包里的 `使用说明.txt`；卸载在 Windows 设置 → 应用 → easy-fpga。
+其他 AI 客户端：把安装文件夹里 `mcp.json` 的内容粘贴到它的 MCP 设置里。
+
+### 方法二：从源码安装
+
 ```powershell
 git clone https://github.com/vericoder-lmy/easy-fpga.git
 cd easy-fpga
@@ -86,8 +99,11 @@ easy-fpga install-skill                 # 安装 Claude Code 使用指南（可�
 easy-fpga gui-hook install              # 可选：之后打开的 Vivado GUI 自动接入，AI 的操作实时可见
 ```
 
+需要 Python 3.10 以上。如果 `pip install -U pip` 报 `SSLEOFError`：Python 自带的旧版 pip 和系统代理不兼容，先关掉代理完成这一步，之后可以再打开。
+安装包由 `python packaging\windows\build.py` 生成：官方免安装版 Python + 本仓库的源码 + 锁定版本的依赖库；`python packaging\windows\test_installer.py --live` 在隔离的用户目录里测试安装、更新和卸载。
+
 Vivado 自动探测：`EASYFPGA_VIVADO` 环境变量 → `easy-fpga config --vivado <路径>` → PATH →
-各盘 `Xilinx/Vivado/*`、`Software/Xilinx/Vivado/*` 等常见位置，默认取最新版本。
+各盘 `Xilinx/Vivado/*`、`Software/Xilinx/Vivado/*` 等常见位置 → 开始菜单里的 Vivado 快捷方式，默认取最新版本。
 
 ## 两种会话模式
 
@@ -300,7 +316,7 @@ python tests\hw_bx71_axi.py --run               # 真实开发板 BX71-V3：ARM 
 ```
 覆盖范围：会话、工程、文件、lint、仿真（通过/失败/超时）、clk_wiz 与 FIFO IP、约束、综合、时序违例诊断、修复后一键出 bitstream、全部报告、并行策略、含 IP 的系统仿真、崩溃自愈、Block Design、MCP stdio 协议。
 `e2e_v11.py` 覆盖：板卡档案、文件移动、仿真覆盖、快照恢复、快速构建、ILA 插入/实现/移除、工程导出重建、串口验收（模拟设备）、策略采用、子进程崩溃处理。
-`python tests\test_parsers.py`、`python tests\test_sysmem.py` 和 `python tests\test_ps.py` 是离线测试，不需要 Vivado。
+`python tests\test_parsers.py`、`test_sysmem.py`、`test_ps.py` 和 `test_clients.py` 是离线测试，不需要 Vivado。
 
 **注意**：`e2e_v11.py` 和 `hw_bx71.py` 用到的 `uart_reg_debug` 工程（串口调试模块）暂时不公开，BX71 厂家引脚表也没有放进本仓库，克隆后不能直接运行这两项；`e2e_full.py` 和离线测试不受影响。
 
@@ -309,8 +325,9 @@ python tests\hw_bx71_axi.py --run               # 真实开发板 BX71-V3：ARM 
 **实测**（v1.2，2026-12-22，Windows 11，Vivado 2022.1）：`e2e_full` **60/60**（xc7a35tcsg324-1，2026-12-23 重跑）；`e2e_v11` 完整运行 45/46（xc7z020clg400-2），剩下 1 项是测试的预期过时，改正后单独运行通过；离线测试全部通过；
 真实开发板 BX71-V3 `hw_bx71` **12/12**（2026-12-22）：快速构建和默认构建下载后，工程自带的串口测试 37/37；ILA 按串口收到的字节触发并抓到正确波形。
 ARM 部分（2026-12-22，同一块板）：`hw_bx71_ps` **27/27**（不含 Flash），之后单独完成 QSPI 写入、逐字节回读和断电重启自动运行；`hw_bx71_axi` **16/16**。
+安装包（v1.2.1，2026-12-24）：用安装包自带的 Python 重跑 `e2e_full` **60/60**；安装、更新、卸载测试 `test_installer.py --live` 全部通过，包括启动 Vivado 和 Vivado 窗口自动接入。
 GUI 测试 5/5 是 v1.0 时的结果，之后的版本没有重跑。
-**尚未实测**：其他开发板和下载器、Linux、其他 Vivado 版本。
+**尚未实测**：其他开发板和下载器、Linux、其他 Vivado 版本；安装包在 Windows 10 和其他电脑上的安装。
 演示设计：未流水线的 MAC 在 150 MHz 下 WNS -1.328 ns，诊断指向 DSP 和逻辑级数；按建议加流水线后，`build_all` 一次通过，
 WNS +1.775 ns，资源占用 LUT 221、FF 357、DSP 6、BRAM 0.5，功耗 0.219 W。
 
@@ -323,6 +340,7 @@ skills/easy-fpga/    Claude Code Skill（FPGA 设计工作法）
 examples/ef_demo/    演示设计（Arty A7-35T）：clk_wiz + FIFO + UART + MAC
 examples/bx71_arm_axi/ ARM + PL 示例（BX71-V3）：AXI 寄存器、乘法器、LED、按键
 tools/xcom-studio/   串口调试助手：寄存器监测、波形、终端
+packaging/windows/   Windows 安装包：生成、安装 / 卸载程序、测试
 docs/                RTL 代码规范、README 配图
 tests/               真实 Vivado 端到端验收测试
 ```
